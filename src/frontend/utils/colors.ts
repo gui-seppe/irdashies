@@ -269,6 +269,13 @@ export const colorNumToHex = (color?: number): string | undefined => {
   return `#${(color & 0xffffff).toString(16).padStart(6, '0')}`;
 };
 
+/**
+ * CSS color value (a theme variable reference) for the class/highlight color
+ * in a TailwindStyles set, for use in inline styles such as gradients.
+ */
+export const getStyleColorVar = (styles: TailwindStyles) =>
+  `var(--${styles.borderColor.replace(/^border-/, 'color-')})`;
+
 let rootColorStyle:
   | {
       root: Element;

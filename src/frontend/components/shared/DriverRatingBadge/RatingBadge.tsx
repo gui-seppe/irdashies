@@ -37,6 +37,8 @@ export interface RatingBadgeProps {
    */
   isAI?: boolean;
   isMinimal?: boolean;
+  /** iRating gain drawn inside the default pill; undefined hides it. */
+  iratingChange?: number;
 }
 
 export const RatingBadge = ({
@@ -48,6 +50,7 @@ export const RatingBadge = ({
   hasDriverRatings = true,
   isAI,
   isMinimal,
+  iratingChange,
 }: RatingBadgeProps) =>
   lmuHasRanks(lmuRating) ? (
     // Its own setting: the iRacing formats describe a licence and an
@@ -75,5 +78,6 @@ export const RatingBadge = ({
       rating={rating}
       format={badgeFormat}
       isMinimal={isMinimal}
+      iratingChange={iratingChange}
     />
   ) : null;
