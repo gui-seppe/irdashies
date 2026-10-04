@@ -19,3 +19,4 @@ export * from './useClassLapEstimates';
 export * from './useDriverTagMap';
 export * from './useManufacturerCounts';
 export * from './useTrackLimitsMax';
+export * from './useCompactNameWidth';

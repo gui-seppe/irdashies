@@ -13,6 +13,7 @@ import {
   useDriverTagMap,
   useManufacturerCounts,
   useClassLapEstimates,
+  useCompactNameWidth,
 } from './hooks';
 import {
   useGeneralSettings,
@@ -289,6 +290,15 @@ export const Standings = () => {
     generalSettings?.compactMode === 'compact' ||
     generalSettings?.compactMode === 'ultra';
 
+  // Compact width: size to the longest name in the session, pinned right.
+  const compactWidth = !!settings?.compactWidth?.enabled;
+  const { nameWidth, probe: nameWidthProbe } = useCompactNameWidth(
+    compactWidth,
+    settings?.driverName?.nameFormat,
+    settings?.driverName?.removeNumbersFromName ?? false,
+    settings?.compactWidth?.maxNameChars
+  );
+
   if (!isSessionVisible) return <></>;
 
   if (settings?.showOnlyWhenOnTrack && !isDriving) {
@@ -298,11 +308,20 @@ export const Standings = () => {
   return (
     <div className="w-full h-full overflow-hidden">
       <div
-        className={`bg-slate-800/(--bg-opacity) rounded-sm text-white ${!isCompact ? 'p-2' : ''}`}
+        className={`relative bg-slate-800/(--bg-opacity) rounded-sm text-white ${!isCompact ? 'p-2' : ''}`}
         style={{
           ['--bg-opacity' as string]: `${settings?.background?.opacity ?? 0}%`,
+          ...(compactWidth
+            ? {
+                // Shrink to the content and keep the right edge in place.
+                width: 'fit-content',
+                maxWidth: '100%',
+                marginLeft: 'auto',
+              }
+            : {}),
         }}
       >
+        {nameWidthProbe}
         {!holding && <TitleBar titleBarSettings={settings?.titleBar} />}
         {!holding &&
           settings?.headerBar &&
@@ -311,6 +330,7 @@ export const Standings = () => {
               settings={settings.headerBar}
               opacity={settings?.foreground?.opacity}
               position="header"
+              variant="floating"
             />
           )}
         <table className="w-full table-auto text-sm tabular-nums border-separate border-spacing-0">
@@ -516,6 +536,7 @@ export const Standings = () => {
                           }
                           compactMode={generalSettings?.compactMode}
                           p2pDisplayState={p2pDisplayStates[result.carIdx]}
+                          nameWidth={nameWidth}
                           groupIndex={driverIndex}
                           isLastInGroup={
                             driverIndex === classStandings.length - 1
@@ -526,12 +547,21 @@ export const Standings = () => {
                   })}
                   {standings
                     .slice(index + 1)
-                    .some(([, content]) => content.length > 0) &&
-                    !isCompact && (
-                      <tr>
-                        <td colSpan={100} className="h-2"></td>
-                      </tr>
-                    )}
+                    .some(([, content]) => content.length > 0) && (
+                    // Gap before the next class block, in every compact mode.
+                    <tr>
+                      <td
+                        colSpan={100}
+                        className={
+                          generalSettings?.compactMode === 'ultra'
+                            ? 'h-1'
+                            : isCompact
+                              ? 'h-1.5'
+                              : 'h-2'
+                        }
+                      ></td>
+                    </tr>
+                  )}
                 </Fragment>
               ) : null;
             })}
@@ -544,6 +574,7 @@ export const Standings = () => {
               settings={settings.footerBar}
               opacity={settings?.foreground?.opacity}
               position="footer"
+              variant="floating"
             />
           )}
       </div>
