@@ -145,6 +145,7 @@ export default defineWidgetManifest({
       'carNumber',
       'countryFlags',
       'driverName',
+      'statusBadges',
       'driverTag',
       'teamName',
       'pitStatus',

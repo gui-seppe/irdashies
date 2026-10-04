@@ -36,6 +36,7 @@ import {
 } from '@irdashies/domain/sessionHold/useSessionHold';
 import {
   hiddenRatingColumns,
+  isStatusBadgesEnabled,
   simulatorHasDriverRatings,
 } from '@irdashies/types';
 import { useIsSingleMake } from './hooks/useIsSingleMake';
@@ -48,6 +49,7 @@ export const COLUMN_LABELS: Record<string, string> = {
   driverTag: 'TAG',
   countryFlags: '',
   driverName: '',
+  statusBadges: '',
   teamName: '',
   pitStatus: 'PIT',
   carManufacturer: '',
@@ -109,6 +111,7 @@ export const getOrderedColumns = (
         return isEnabled(column) && !hideCarManufacturer;
       }
       if (id === 'delta') return isEnabled(column) && !('gap' in config);
+      if (id === 'statusBadges') return isStatusBadgesEnabled(config);
       // Shown inside the rating badge, not as its own column.
       if (id === 'iratingChange') return false;
       return isEnabled(column);
