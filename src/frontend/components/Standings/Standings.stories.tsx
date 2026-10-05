@@ -26,6 +26,7 @@ import {
   usePushToPassStoreUpdater,
   useSessionDrivers,
   type P2PDisplayState,
+  useSessionTimingStore,
 } from '@irdashies/context';
 import type {
   SessionTimingSnapshot,
@@ -38,7 +39,7 @@ import {
   type CalculationResult,
   type RaceResult,
 } from '@irdashies/utils/iratingGain';
-import { useState, Fragment, useMemo } from 'react';
+import { useState, Fragment, useMemo, useEffect } from 'react';
 import { DriverClassHeader } from './components/DriverClassHeader/DriverClassHeader';
 import { DriverInfoRow } from './components/DriverInfoRow/DriverInfoRow';
 import type { ResolvedDriverTag } from './hooks/useDriverTagMap';
@@ -1961,6 +1962,49 @@ export const CompactWidth: Story = {
   decorators: [
     TelemetryDecoratorWithConfig('/test-data/1731391056221', {
       standings: { compactWidth: { enabled: true } },
+    }),
+  ],
+};
+
+// Drives a ticking 30 minute practice clock (Storybook has no live timing).
+const WithSessionClock = (Story: React.ComponentType) => {
+  useEffect(() => {
+    const total = 30 * 60;
+    let elapsed = 7 * 60 + 19;
+    const tick = () => {
+      useSessionTimingStore.getState().update({
+        sessionType: 'Practice',
+        state: 4,
+        currentLap: 3,
+        totalLaps: 0,
+        time: elapsed,
+        timeTotal: total,
+        timeRemaining: total - elapsed,
+        greenFlagTimestamp: 0,
+        isFixedLapRace: false,
+        totalRaceLaps: 0,
+        totalRaceTime: 0,
+        adjustedRaceTime: 0,
+      });
+      elapsed += 1;
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return <Story />;
+};
+
+export const SessionTimeInClassHeader: Story = {
+  decorators: [
+    WithSessionClock,
+    TelemetryDecoratorWithConfig('/test-data/1731391056221', {
+      standings: {
+        classHeaderStyle: {
+          sessionTime: { enabled: true },
+          estimatedLaps: { enabled: true },
+        },
+      },
     }),
   ],
 };

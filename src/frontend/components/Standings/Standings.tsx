@@ -302,6 +302,12 @@ export const Standings = () => {
     settings?.compactWidth?.maxNameChars
   );
 
+  // The session time goes in the top class header only.
+  const firstClassId = standings.find(
+    ([, classStandings]) => classStandings.length > 0
+  )?.[0];
+  const showSessionTime = !!settings?.classHeaderStyle?.sessionTime?.enabled;
+
   if (!isSessionVisible) return <></>;
 
   if (settings?.showOnlyWhenOnTrack && !isDriving) {
@@ -379,6 +385,9 @@ export const Standings = () => {
                     manufacturerCounts={manufacturerStats?.counts}
                     playerManufacturerEntry={manufacturerStats?.playerEntry}
                     orderedColumns={orderedColumns}
+                    showSessionTime={
+                      showSessionTime && classId === firstClassId
+                    }
                   />
                   {classStandings.map((result, driverIndex) => {
                     const prev = classStandings[driverIndex - 1];

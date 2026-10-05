@@ -121,6 +121,8 @@ export interface ClassHeaderStyle {
     showPlayerManufacturer: boolean;
   };
   estimatedLaps?: { enabled: boolean; numLaps?: number };
+  /** Session time remaining, shown in the first class header. */
+  sessionTime?: { enabled: boolean };
 }
 
 // ===========================

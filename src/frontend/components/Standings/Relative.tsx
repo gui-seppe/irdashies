@@ -62,6 +62,7 @@ export const Relative = () => {
   const standings = useDriverRelatives({
     buffer,
     hideDriversInPitStall: settings?.hideDriversInPitStall ?? false,
+    fillWindow: true,
   });
   // LMU reports no iRacing flair id, so a grid of LMU drivers is all zeroes
   // here and the column would stay hidden however many flags are available.
@@ -209,10 +210,9 @@ export const Relative = () => {
       ));
     }
 
-    // Center the player in the middle of the display
-    const centerIndex = Math.floor(totalRows / 2); // buffer
-    const resultAt = (index: number) =>
-      standings[index - centerIndex + playerIndex];
+    // The window is already filled around the focus car, so rows start at the
+    // top; any blank slots (fewer cars than rows) fall at the bottom.
+    const resultAt = (index: number) => standings[index];
 
     // Create an array of fixed size with placeholder rows
     return Array.from({ length: totalRows }, (_, index) => {
