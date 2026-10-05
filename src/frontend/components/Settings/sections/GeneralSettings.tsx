@@ -1,15 +1,19 @@
 import { ToggleSwitch } from '../components/ToggleSwitch';
 import { useAvailableSimulators, useDashboard } from '@irdashies/context';
-import { SIMULATOR_IDS, SIMULATOR_LABELS } from '@irdashies/types';
+import {
+  SIMULATOR_IDS,
+  SIMULATOR_LABELS,
+  resolveFontType,
+} from '@irdashies/types';
 import type { GeneralSettingsType } from '@irdashies/types';
 import { BaseSettingsSection } from '../components/BaseSettingsSection';
 
 const FONT_PRESETS = {
-  lato: 'Lato',
-  notosans: 'Noto Sans',
-  figtree: 'Figtree',
-  inter: 'Inter',
-  roboto: 'Roboto',
+  titillium: 'Titillium Web',
+  barlow: 'Barlow',
+  saira: 'Saira',
+  sairasemicondensed: 'Saira Semi Condensed',
+  exo2: 'Exo 2',
 };
 
 const FONT_SIZE_PRESETS = {
@@ -41,7 +45,7 @@ const FONT_WEIGHT_PRESETS = {
 };
 
 const FONT_WEIGHT_RESTRICTIONS: Record<string, string[]> = {
-  lato: ['medium', 'semibold'],
+  titillium: ['medium', 'extrabold'],
 };
 
 const resolveFontWeight = (
@@ -50,7 +54,7 @@ const resolveFontWeight = (
 ) =>
   weight &&
   Object.hasOwn(FONT_WEIGHT_PRESETS, weight) &&
-  !FONT_WEIGHT_RESTRICTIONS[font ?? 'lato']?.includes(weight)
+  !FONT_WEIGHT_RESTRICTIONS[font ?? 'titillium']?.includes(weight)
     ? weight
     : 'normal';
 
@@ -92,7 +96,7 @@ export const GeneralSettings = ({ previewMode }: GeneralSettingsProps = {}) => {
   const availableSimulators = useAvailableSimulators();
   const savedSettings = currentDashboard?.generalSettings;
   const settings: GeneralSettingsType = {
-    fontType: savedSettings?.fontType ?? 'lato',
+    fontType: resolveFontType(savedSettings?.fontType),
     fontSize: savedSettings?.fontSize ?? 'sm',
     fontWeight: savedSettings?.fontWeight ?? 'normal',
     colorPalette: savedSettings?.colorPalette ?? 'default',
@@ -173,7 +177,7 @@ export const GeneralSettings = ({ previewMode }: GeneralSettingsProps = {}) => {
   };
 
   const handleFontChange = (
-    newFont: 'lato' | 'notosans' | 'figtree' | 'inter' | 'roboto'
+    newFont: NonNullable<GeneralSettingsType['fontType']>
   ) => {
     updateDashboard((current) => ({
       fontType: newFont,
@@ -331,7 +335,7 @@ export const GeneralSettings = ({ previewMode }: GeneralSettingsProps = {}) => {
             <div className="min-w-0">
               <select
                 aria-label="Overlay font"
-                value={settings.fontType ?? 'lato'}
+                value={resolveFontType(settings.fontType)}
                 onChange={(e) =>
                   handleFontChange(
                     e.target.value as NonNullable<
@@ -409,13 +413,13 @@ export const GeneralSettings = ({ previewMode }: GeneralSettingsProps = {}) => {
             <figcaption className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-slate-400">
               <span>Overlay font sample</span>
               <span>
-                {FONT_PRESETS[settings.fontType ?? 'lato']} /{' '}
+                {FONT_PRESETS[resolveFontType(settings.fontType)]} /{' '}
                 {FONT_WEIGHT_PRESETS[resolvedFontWeight]} /{' '}
                 {FONT_SIZE_PRESETS[settings.fontSize ?? 'sm']}
               </span>
             </figcaption>
             <p
-              className={`overlay-window overlay-theme-${settings.fontSize ?? 'sm'} overlay-theme-font-face-${settings.fontType ?? 'lato'} overlay-theme-font-weight-${resolvedFontWeight} text-base break-words text-slate-200`}
+              className={`overlay-window overlay-theme-${settings.fontSize ?? 'sm'} overlay-theme-font-face-${resolveFontType(settings.fontType)} overlay-theme-font-weight-${resolvedFontWeight} text-base break-words text-slate-200`}
             >
               irDashies overlay text 0123456789
             </p>

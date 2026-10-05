@@ -17,9 +17,9 @@ export const defaultDashboard: {
       }) as TypedDashboardWidget
   ),
   generalSettings: {
-    fontType: 'lato',
+    fontType: 'titillium',
     fontSize: 'sm',
-    fontWeight: 'normal',
+    fontWeight: 'semibold',
     colorPalette: 'black',
     showOnlyWhenOnTrack: true,
     highlightColor: 960745,

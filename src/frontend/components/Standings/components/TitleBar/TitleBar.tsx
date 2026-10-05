@@ -37,7 +37,7 @@ const EnabledTitleBar = ({ titleBarSettings }: Required<TitleBarProps>) => {
       {sessionType === 'Race' && titleBarSettings.progressBar?.enabled && (
         <RaceProgress />
       )}
-      <div className="relative z-10 font-medium">{displayText}</div>
+      <div className="relative z-10">{displayText}</div>
     </div>
   );
 };

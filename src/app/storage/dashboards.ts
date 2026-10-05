@@ -13,6 +13,7 @@ import {
   deepMergeConfig,
   normalizeWidgetScale,
   WIDGET_SCALE,
+  resolveFontType,
 } from '@irdashies/types';
 import { readData, writeData } from './storage';
 import { writeFile, mkdir, readFile, unlink, rename } from 'node:fs/promises';
@@ -231,6 +232,11 @@ export const withDashboardDefaults = (
   } = {
     ...defaultDashboard.generalSettings,
     ...dashboard.generalSettings,
+    // Fonts that are no longer offered fall back to the default.
+    fontType: resolveFontType(
+      dashboard.generalSettings?.fontType ??
+        defaultDashboard.generalSettings?.fontType
+    ),
   };
   delete generalSettings.settingsTheme;
   if (
