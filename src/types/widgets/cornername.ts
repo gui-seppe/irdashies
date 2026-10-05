@@ -18,6 +18,10 @@ export default defineWidgetManifest({
     showTrackPct: true,
     fontSize: 18,
     opacity: 0.9,
+    showCornerSpeeds: false,
+    cornerSpeedUnit: 'auto',
+    cornerSpeedLabelStyle: 'number',
+    cornerSpeedLayout: 'compact',
     sessionVisibility: {
       race: true,
       loneQualify: true,
@@ -41,6 +45,40 @@ export default defineWidgetManifest({
       type: 'boolean',
       label: 'Show Track Percentage',
       description: 'Display overall track position percentage',
+    },
+    showCornerSpeeds: {
+      type: 'boolean',
+      label: 'Show Corner Speeds',
+      description:
+        "Max speed before braking and min speed at the apex for the corner you are in, next to your best lap's. This lap's numbers update through the corner and hold until the next one. Uses the same lap recording as Lap Trace, so the best-lap column fills in once a clean lap has been recorded.",
+    },
+    cornerSpeedLayout: {
+      type: 'enum',
+      label: 'Corner Speed Layout',
+      description:
+        'Compact shows only the numbers, stacked: best lap max (purple), this lap max, best lap min (pink), this lap min. Small enough to sit beside the iRacing pedal graph. Full adds a labelled table under the corner name.',
+      options: [
+        { label: 'Compact', value: 'compact' },
+        { label: 'Full', value: 'full' },
+      ],
+    },
+    cornerSpeedUnit: {
+      type: 'enum',
+      label: 'Corner Speed Unit',
+      options: [
+        { label: 'Auto (follow iRacing)', value: 'auto' },
+        { label: 'km/h', value: 'km/h' },
+        { label: 'mph', value: 'mph' },
+      ],
+    },
+    cornerSpeedLabelStyle: {
+      type: 'enum',
+      label: 'Corner Speed Label',
+      description: 'How the corner the speeds belong to is named',
+      options: [
+        { label: 'Turn number', value: 'number' },
+        { label: 'Name', value: 'name' },
+      ],
     },
     fontSize: {
       type: 'number',

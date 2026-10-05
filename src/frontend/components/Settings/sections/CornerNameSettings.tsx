@@ -85,6 +85,18 @@ export const CornerNameSettings = () => {
                     <SettingProp path="showProgressBar" />
                     <SettingProp path="showTrackPct" />
                   </SettingsSection>
+                  <SettingsSection title="Corner Speeds">
+                    <SettingProp path="showCornerSpeeds" />
+                    {settings.config.showCornerSpeeds && (
+                      <>
+                        <SettingProp path="cornerSpeedLayout" />
+                        <SettingProp path="cornerSpeedUnit" />
+                        {settings.config.cornerSpeedLayout === 'full' && (
+                          <SettingProp path="cornerSpeedLabelStyle" />
+                        )}
+                      </>
+                    )}
+                  </SettingsSection>
                 </>
               )}
 
