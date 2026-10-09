@@ -35,6 +35,7 @@ import { useDashboard } from '@irdashies/context';
 import { SlowCarAheadSettings } from './sections/SlowCarAheadSettings';
 import { SectorDeltaSettings } from './sections/SectorDeltaSettings';
 import { DeltaSpeedSettings } from './sections/DeltaSpeedSettings';
+import { DeltaGraphSettings } from './sections/DeltaGraphSettings';
 import { CarSystemsSettings } from './sections/CarSystemsSettings';
 import { HeartRateSettings } from './sections/HeartRateSettings';
 import { CornerNameSettings } from './sections/CornerNameSettings';
@@ -82,6 +83,7 @@ export const WIDGET_SETTINGS: Record<
   slowcarahead: SlowCarAheadSettings,
   sectordelta: SectorDeltaSettings,
   deltaspeed: DeltaSpeedSettings,
+  deltagraph: DeltaGraphSettings,
   carsystems: CarSystemsSettings,
   heartrate: HeartRateSettings,
   cornername: CornerNameSettings,
