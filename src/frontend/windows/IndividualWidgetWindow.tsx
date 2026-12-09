@@ -59,7 +59,7 @@ export const IndividualWidgetView = ({
         {needs.pitLap && <PitLapUpdater />}
         <div
           data-widget-id={widget.id}
-          className="absolute pointer-events-none [contain:layout_style_paint]"
+          className="absolute pointer-events-none [contain:layout_style]"
           style={{
             left: widget.layout.x + offset.x,
             top: widget.layout.y + offset.y,

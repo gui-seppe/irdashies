@@ -97,7 +97,7 @@ export const WidgetContainer = memo(
 
     return (
       <div style={containerStyle} data-widget-id={id}>
-        <div className="w-full h-full pointer-events-none [contain:layout_style_paint]">
+        <div className="w-full h-full pointer-events-none [contain:layout_style]">
           <Profiler
             id={widget.type ?? id}
             onRender={(_id, _phase, actualDuration) => {
