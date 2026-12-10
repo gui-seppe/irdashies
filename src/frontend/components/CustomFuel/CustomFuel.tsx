@@ -131,7 +131,7 @@ export const CustomFuelView = memo(
         className="w-full h-full rounded-md bg-slate-800/(--bg-opacity) p-2 text-white tabular-nums"
         style={{ ['--bg-opacity' as string]: `${backgroundOpacity}%` }}
       >
-        <div className="grid grid-cols-4 gap-x-3 gap-y-1">
+        <div className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-x-3 gap-y-1">
           <Cell label="Fuel Level" value={fuel(fuelLevel)} color="text-white" />
           <Cell
             label="Laps in Race"
@@ -189,8 +189,12 @@ const Cell = ({
   value: string;
   color: string;
 }) => (
-  <div className={`flex flex-col justify-end ${color}`}>
-    <span className="text-xs leading-tight opacity-80">{label ?? ' '}</span>
-    <span className="text-xl font-bold leading-tight">{value}</span>
+  <div className={`flex min-w-0 flex-col justify-end ${color}`}>
+    <span className="truncate whitespace-nowrap text-xs leading-tight opacity-80">
+      {label ?? ' '}
+    </span>
+    <span className="truncate whitespace-nowrap text-xl font-bold leading-tight">
+      {value}
+    </span>
   </div>
 );
