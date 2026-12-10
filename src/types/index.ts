@@ -54,3 +54,4 @@ export * from './streamChat';
 export * from './storageStatus';
 export * from './racePlan';
 export * from './statusBadges';
+export * from './appRepository';

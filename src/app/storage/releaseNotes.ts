@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { ReleaseNotes } from '@irdashies/types';
 import { normalizeVersion } from '../releaseNotes/version';
 import logger from '../logger';
+import { APP_REPOSITORY } from '../../types/appRepository';
 
 export const RELEASE_NOTES_CACHE_LIMIT = 5;
 export const RELEASE_NOTES_BODY_LIMIT = 200_000;
@@ -35,7 +36,7 @@ export function sanitizeRelease(value: unknown): ReleaseNotes | null {
   )
     return null;
   // Cache and GitHub data cannot inject arbitrary links into View on GitHub.
-  const expected = 'https://github.com/tariknz/irdashies/releases/tag/';
+  const expected = `https://github.com/${APP_REPOSITORY}/releases/tag/`;
   if (!raw.url.startsWith(expected)) return null;
   const tag = decodeURIComponent(raw.url.slice(expected.length));
   if (normalizeVersion(tag) !== version) return null;

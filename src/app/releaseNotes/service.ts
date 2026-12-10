@@ -16,6 +16,7 @@ import {
 } from '../storage/releaseNotes';
 import { compareVersions, normalizeVersion } from './version';
 import logger from '../logger';
+import { APP_REPOSITORY } from '../../types/appRepository';
 
 export function advanceInstalledVersion(
   state: ReleaseNotesState,
@@ -38,7 +39,7 @@ export function advanceInstalledVersion(
 }
 
 const githubUrl = (tag: string) =>
-  `https://github.com/tariknz/irdashies/releases/tag/${encodeURIComponent(tag)}`;
+  `https://github.com/${APP_REPOSITORY}/releases/tag/${encodeURIComponent(tag)}`;
 
 const GITHUB_HEADERS = {
   Accept: 'application/vnd.github+json',
@@ -76,7 +77,7 @@ export async function fetchGitHubReleases(
 ): Promise<ReleaseNotesHistoryResult> {
   try {
     const response = await fetcher(
-      `https://api.github.com/repos/tariknz/irdashies/releases?per_page=${HISTORY_PAGE_SIZE}&page=${page}`,
+      `https://api.github.com/repos/${APP_REPOSITORY}/releases?per_page=${HISTORY_PAGE_SIZE}&page=${page}`,
       {
         headers: GITHUB_HEADERS,
         signal: AbortSignal.timeout(8_000),
@@ -127,7 +128,7 @@ export async function fetchGitHubRelease(
     // Fetch the exact release, never /latest: beta, skipped and installed versions differ.
     for (const tag of [`v${version}`, version]) {
       const response = await fetcher(
-        `https://api.github.com/repos/tariknz/irdashies/releases/tags/${encodeURIComponent(tag)}`,
+        `https://api.github.com/repos/${APP_REPOSITORY}/releases/tags/${encodeURIComponent(tag)}`,
         {
           headers: GITHUB_HEADERS,
           signal: AbortSignal.timeout(8_000),

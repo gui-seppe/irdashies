@@ -4,9 +4,10 @@ import type { AppUpdateAction, AppUpdateStatus } from '../../types/appUpdates';
 import logger from '../logger';
 import { compareVersions, normalizeVersion } from '../releaseNotes/version';
 import { openAppUpdatePreference } from '../storage/appUpdatePreference';
+import { APP_REPOSITORY } from '../../types/appRepository';
 
 const UPDATE_INTERVAL = 10 * 60 * 1000;
-const REPOSITORY = 'tariknz/irdashies';
+const REPOSITORY = APP_REPOSITORY;
 
 const newerVersion = (version: string, otherVersion: string | null): string =>
   otherVersion && compareVersions(otherVersion, version) > 0
@@ -125,7 +126,7 @@ export async function createAppUpdates(
 
   if (
     app.isPackaged &&
-    app.getName() === 'irdashies' &&
+    (app.getName() === 'irdashies' || app.getName() === 'irdashies-custom') &&
     (process.platform === 'win32' || process.platform === 'darwin')
   ) {
     const format = process.windowsStore ? '/msix' : '';
