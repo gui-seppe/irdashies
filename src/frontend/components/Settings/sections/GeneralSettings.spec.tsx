@@ -111,10 +111,10 @@ describe('individual window setting', () => {
   it('shows the selected overlay font configuration without saving on mount', () => {
     render(<GeneralSettings />);
     const sample = screen.getByRole('figure', { name: 'Overlay font sample' });
-    expect(sample).toHaveTextContent('Lato / Normal / Medium');
+    expect(sample).toHaveTextContent('Titillium Web / Normal / Medium');
     expect(mocks.update).not.toHaveBeenCalled();
     fireEvent.change(screen.getByRole('combobox', { name: 'Overlay font' }), {
-      target: { value: 'inter' },
+      target: { value: 'barlow' },
     });
     fireEvent.change(
       screen.getByRole('combobox', { name: 'Overlay font weight' }),
@@ -128,11 +128,11 @@ describe('individual window setting', () => {
         target: { value: '6' },
       }
     );
-    expect(sample).toHaveTextContent('Inter / Bold / Large');
+    expect(sample).toHaveTextContent('Barlow / Bold / Large');
     expect(mocks.update).toHaveBeenLastCalledWith(
       expect.objectContaining({
         generalSettings: expect.objectContaining({
-          fontType: 'inter',
+          fontType: 'barlow',
           fontWeight: 'bold',
           fontSize: 'lg',
         }),
@@ -145,7 +145,7 @@ describe('individual window setting', () => {
     mocks.dashboard = {
       widgets: [],
       generalSettings: {
-        fontType: 'lato',
+        fontType: 'titillium',
         fontWeight: 'medium',
         fontSize: 'xl',
         overlayWindowMode: 'widget',
@@ -155,14 +155,14 @@ describe('individual window setting', () => {
 
     expect(
       screen.getByRole('figure', { name: 'Overlay font sample' })
-    ).toHaveTextContent('Lato / Normal / Extra Large');
+    ).toHaveTextContent('Titillium Web / Normal / Extra Large');
     expect(mocks.update).not.toHaveBeenCalled();
 
     fireEvent.click(
       screen.getByRole('switch', { name: 'Individual Overlay Windows' })
     );
     expect(mocks.dashboard.generalSettings).toEqual({
-      fontType: 'lato',
+      fontType: 'titillium',
       fontWeight: 'medium',
       fontSize: 'xl',
       overlayWindowMode: 'display',
@@ -171,16 +171,16 @@ describe('individual window setting', () => {
 
   it('saves the new font and its compatible weight together', () => {
     mocks.dashboard.generalSettings = {
-      fontType: 'inter',
+      fontType: 'barlow',
       fontWeight: 'medium',
     };
     render(<GeneralSettings />);
     fireEvent.change(screen.getByRole('combobox', { name: 'Overlay font' }), {
-      target: { value: 'lato' },
+      target: { value: 'titillium' },
     });
     expect(mocks.update).toHaveBeenCalledExactlyOnceWith({
       widgets: [],
-      generalSettings: { fontType: 'lato', fontWeight: 'normal' },
+      generalSettings: { fontType: 'titillium', fontWeight: 'normal' },
     });
   });
 

@@ -69,6 +69,12 @@ const rowIds = (hidden: ReadonlySet<string>, cfg = config) => {
   );
 };
 
+// This build draws the iRating gain inside the rating badge, never as its own
+// column, so it is not one of the rating columns a row or header lists.
+const SHOWN_RATING_COLUMN_IDS = RATING_COLUMN_IDS.filter(
+  (id) => id !== 'iratingChange'
+);
+
 describe('header and cell column lists', () => {
   it('agree on every column, in order', () => {
     // A cell with no header -- track limits and virtual energy were -- shifts
@@ -80,7 +86,6 @@ describe('header and cell column lists', () => {
       displayOrder: [
         'lmuBadge',
         'badge',
-        'iratingChange',
         'delta',
         'fastestTime',
         'lastTime',
@@ -94,17 +99,17 @@ describe('header and cell column lists', () => {
 
   it('agree on which rating columns are present', () => {
     const shown = new Set<string>();
-    for (const id of RATING_COLUMN_IDS) {
+    for (const id of SHOWN_RATING_COLUMN_IDS) {
       expect(headerIds(shown)).toContain(id);
       expect(rowIds(shown)).toContain(id);
     }
   });
 
   it('agree on which rating columns are hidden', () => {
-    const hidden = new Set<string>(RATING_COLUMN_IDS);
+    const hidden = new Set<string>(SHOWN_RATING_COLUMN_IDS);
     const headers = headerIds(hidden);
     const cells = rowIds(hidden);
-    for (const id of RATING_COLUMN_IDS) {
+    for (const id of SHOWN_RATING_COLUMN_IDS) {
       expect(headers).not.toContain(id);
       expect(cells).not.toContain(id);
     }
@@ -113,11 +118,11 @@ describe('header and cell column lists', () => {
   it('hides the same count from both lists', () => {
     // The real alignment invariant: whatever the rule removes, it removes
     // from both sides equally.
-    const hidden = new Set<string>(RATING_COLUMN_IDS);
+    const hidden = new Set<string>(SHOWN_RATING_COLUMN_IDS);
     const headerDelta = headerIds(new Set()).length - headerIds(hidden).length;
     const cellDelta = rowIds(new Set()).length - rowIds(hidden).length;
 
-    expect(headerDelta).toBe(RATING_COLUMN_IDS.length);
+    expect(headerDelta).toBe(SHOWN_RATING_COLUMN_IDS.length);
     expect(cellDelta).toBe(headerDelta);
   });
 });

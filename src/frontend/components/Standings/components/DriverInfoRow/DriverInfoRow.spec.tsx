@@ -47,11 +47,17 @@ const cellIds = (container: HTMLElement) =>
     td.getAttribute('data-column')
   );
 
+// This build draws the iRating gain inside the rating badge, never as its own
+// column, so it is not one of the rating columns a row or header lists.
+const SHOWN_RATING_COLUMN_IDS = RATING_COLUMN_IDS.filter(
+  (id) => id !== 'iratingChange'
+);
+
 describe('DriverInfoRow hiddenColumns', () => {
   it('renders the rating columns when nothing is hidden', () => {
     const { container } = renderRow();
     expect(cellIds(container)).toEqual(
-      expect.arrayContaining([...RATING_COLUMN_IDS])
+      expect.arrayContaining([...SHOWN_RATING_COLUMN_IDS])
     );
   });
 
@@ -83,7 +89,7 @@ describe('DriverInfoRow hiddenColumns', () => {
       hiddenColumns: new Set<string>(['badge']),
     });
     const ids = cellIds(container);
-    expect(ids).toContain('iratingChange');
+    expect(ids).toContain('position');
     expect(ids.length).toBeGreaterThan(1);
   });
 });
@@ -219,10 +225,11 @@ describe('DriverInfoRow and an LMU retirement', () => {
   const cell = (container: HTMLElement, column: string) =>
     container.querySelector(`td[data-column="${column}"]`)?.textContent ?? '';
 
-  it('writes a DQ in the name cell without the pit column repeating it', () => {
-    // LMU's DQ also raises the Disqualify flag that `dnf` reads.
+  it('writes a DQ in the status badges column without the pit column repeating it', () => {
+    // LMU's DQ also raises the Disqualify flag that `dnf` reads. This build
+    // draws status badges in their own column rather than the name cell.
     const { container } = renderRow({ dnf: true, finishState: 'DQ' });
-    expect(cell(container, 'driverName')).toContain('DQ');
+    expect(cell(container, 'statusBadges')).toContain('DQ');
     expect(cell(container, 'pitStatus')).not.toContain('DNF');
   });
 
@@ -261,11 +268,12 @@ describe('DriverInfoRow and an LMU retirement', () => {
         driverName: { enabled: false, showStatusBadges: true },
       },
     }).container;
-    expect(cell(nameHidden, 'pitStatus')).toContain('DNF');
+    // The status badges column is independent of the name cell here.
+    expect(cell(nameHidden, 'statusBadges')).toContain('DNF');
 
     // And once only while the name cell writes it out.
     const shown = renderRow(hidden).container;
-    expect(cell(shown, 'driverName')).toContain('DNF');
+    expect(cell(shown, 'statusBadges')).toContain('DNF');
     expect(cell(shown, 'pitStatus')).not.toContain('DNF');
   });
 

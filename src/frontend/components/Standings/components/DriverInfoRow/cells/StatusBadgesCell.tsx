@@ -1,10 +1,12 @@
 import { memo } from 'react';
+import type { LmuFinishState } from '@irdashies/types';
 import { DriverStatusBadges } from './DriverStatusBadges';
 
 interface StatusBadgesCellProps {
   repair?: boolean;
   penalty?: boolean;
   slowdown?: boolean;
+  finishState?: LmuFinishState;
   isMinimal?: boolean;
   compactMode?: string;
 }
@@ -18,6 +20,7 @@ export const StatusBadgesCell = memo(
     repair,
     penalty,
     slowdown,
+    finishState,
     isMinimal,
     compactMode,
   }: StatusBadgesCellProps) => (
@@ -30,6 +33,7 @@ export const StatusBadgesCell = memo(
         repair={repair}
         penalty={penalty}
         slowdown={slowdown}
+        finishState={finishState}
         isMinimal={isMinimal}
         className="justify-center"
       />

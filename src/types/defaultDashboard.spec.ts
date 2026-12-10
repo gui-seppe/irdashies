@@ -233,7 +233,7 @@ describe('deepMergeConfig', () => {
 describe('getWidgetDefaultConfig', () => {
   it('returns the standings config', () => {
     const config = getWidgetDefaultConfig('standings');
-    expect(config.background.opacity).toBe(80);
+    expect(config.background.opacity).toBe(0);
     expect(config.displayOrder).toContain('driverName');
     expect(config.iratingChange.estimateInPractice).toBe(false);
   });

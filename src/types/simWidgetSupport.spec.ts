@@ -60,6 +60,7 @@ describe('per-simulator widget support', () => {
         'blindspotmonitor',
         'brakepressure',
         'cruiseodometer',
+        'deltagraph',
         'steeringmeter',
         'stinthistory',
         'stintplan',

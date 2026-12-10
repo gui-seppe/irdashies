@@ -36,17 +36,17 @@ export const BadgeCell = memo(
         data-column="badge"
         className={`w-auto whitespace-nowrap text-center ${pxClass}`}
       >
-        <div className="flex items-center justify-center">
+        {showIratingChange && !isPill ? (
+          <div className="flex items-center justify-center">
+            <RatingBadge {...badge} />
+            <RatingChange value={iratingChange} showZero />
+          </div>
+        ) : (
           <RatingBadge
             {...badge}
-            iratingChange={
-              showIratingChange && isPill ? (iratingChange ?? 0) : undefined
-            }
+            iratingChange={showIratingChange ? (iratingChange ?? 0) : undefined}
           />
-          {showIratingChange && !isPill && (
-            <RatingChange value={iratingChange} showZero />
-          )}
-        </div>
+        )}
       </td>
     );
   }

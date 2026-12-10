@@ -39,6 +39,7 @@ vi.mock('./hooks', () => ({
   useDriverTagMap: () => ({ tagMap: new Map(), hasAnyTag: false }),
   useManufacturerCounts: () => ({}),
   useClassLapEstimates: () => ({}),
+  useCompactNameWidth: () => ({ nameWidth: undefined, probe: null }),
 }));
 
 vi.mock('./hooks/useIsSingleMake', () => ({ useIsSingleMake: () => false }));

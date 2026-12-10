@@ -352,11 +352,10 @@ export const DriverInfoRow = memo((props: DriverRowInfoProps) => {
   // cell's badges off or the column hidden, the pit column is the only sign.
   // An LMU retirement raises no flag at all, so the pit column takes it from
   // the finish status, or it would show nowhere.
+  // This build draws status badges in their own column, not the name cell.
   const nameShowsRetirement =
     (finishState === 'DNF' || finishState === 'DQ') &&
-    (displayOrder ? displayOrder.includes('driverName') : true) &&
-    (config?.driverName?.enabled ?? true) &&
-    (config?.driverName?.showStatusBadges ?? true);
+    isStatusBadgesEnabled(config);
   const pitStatusDnf = (dnf || finishState === 'DNF') && !nameShowsRetirement;
   const positionBackground =
     config?.stylingOptions?.driverPosition?.background ?? true;
@@ -512,15 +511,16 @@ export const DriverInfoRow = memo((props: DriverRowInfoProps) => {
       },
       {
         id: 'statusBadges',
-        shouldRender:
-          (displayOrder ? displayOrder.includes('statusBadges') : true) &&
-          isStatusBadgesEnabled(config),
+        // Drawn even when an older saved order does not name it yet, like the
+        // header (getOrderedColumns), so headers and cells stay aligned.
+        shouldRender: isStatusBadgesEnabled(config),
         component: (
           <StatusBadgesCell
             key="statusBadges"
             repair={repair}
             penalty={penalty}
             slowdown={slowdown}
+            finishState={finishState}
             isMinimal={statusBadgesMinimal}
             compactMode={compactMode}
           />
@@ -632,11 +632,9 @@ export const DriverInfoRow = memo((props: DriverRowInfoProps) => {
       },
       {
         id: 'iratingChange',
-        shouldRender:
-          (displayOrder ? displayOrder.includes('iratingChange') : true) &&
-          (config?.iratingChange?.enabled ?? false) &&
-          // Grouped standings rows show the gain inside the badge instead.
-          !isGrouped,
+        // This build shows the gain inside the rating badge, never as its own
+        // column, matching the headers (getOrderedColumns drops it too).
+        shouldRender: false,
         component: (
           <IratingChangeCell
             key="iratingChange"

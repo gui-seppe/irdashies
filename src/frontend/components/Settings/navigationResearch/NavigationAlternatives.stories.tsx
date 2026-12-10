@@ -46,7 +46,7 @@ const settingsPreviewBridge: DashboardBridge = {
           ...dashboard,
           generalSettings: {
             ...dashboard.generalSettings,
-            fontType: 'lato',
+            fontType: 'titillium',
             fontSize: 'xs',
             fontWeight: 'normal',
           },

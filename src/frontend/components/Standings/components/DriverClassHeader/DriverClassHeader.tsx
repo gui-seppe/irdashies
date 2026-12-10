@@ -159,7 +159,7 @@ export const DriverClassHeader = ({
     >
       <span>{className}</span>
       {classHeaderStyle?.estimatedLaps?.enabled && estimatedLaps && (
-        <span>
+        <span data-testid="class-estimated-laps" className="whitespace-nowrap">
           {estimatedLaps.currentLap}/
           {estimatedLaps.exact
             ? estimatedLaps.total

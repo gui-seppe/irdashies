@@ -66,7 +66,6 @@ export const DeltaGraphSettings = () => {
       title="Delta Graph"
       description="Live delta to your session best (iRacing's own delta), drawn over the lap, with the time gained or lost in every corner and straight. Red is slower than your best, green faster. The dashed line is your previous lap."
       settings={settings}
-      onSettingsChange={setSettings}
       widgetId={SETTING_ID}
     >
       {(handleConfigChange) => (
