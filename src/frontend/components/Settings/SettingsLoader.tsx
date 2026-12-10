@@ -36,6 +36,7 @@ import { SlowCarAheadSettings } from './sections/SlowCarAheadSettings';
 import { SectorDeltaSettings } from './sections/SectorDeltaSettings';
 import { DeltaSpeedSettings } from './sections/DeltaSpeedSettings';
 import { DeltaGraphSettings } from './sections/DeltaGraphSettings';
+import { CustomFuelSettings } from './sections/CustomFuelSettings';
 import { CarSystemsSettings } from './sections/CarSystemsSettings';
 import { HeartRateSettings } from './sections/HeartRateSettings';
 import { CornerNameSettings } from './sections/CornerNameSettings';
@@ -84,6 +85,7 @@ export const WIDGET_SETTINGS: Record<
   sectordelta: SectorDeltaSettings,
   deltaspeed: DeltaSpeedSettings,
   deltagraph: DeltaGraphSettings,
+  customfuel: CustomFuelSettings,
   carsystems: CarSystemsSettings,
   heartrate: HeartRateSettings,
   cornername: CornerNameSettings,
