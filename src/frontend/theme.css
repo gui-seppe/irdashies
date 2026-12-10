@@ -495,6 +495,7 @@ html {
   to {
     transform: rotate(6deg) skewY(4deg);
   }
+}
 
 /* Grouped Standings/Relative rows (custom build). Neutral greys with the
    default and black palettes; a colour palette tints them like the rest of
