@@ -10,6 +10,7 @@ import {
   FuelProjectionEngine,
   type FuelEngineCommand,
 } from '@irdashies/shared';
+import { PitSvFlags } from '../../types/irSdk/enums';
 import type { TelemetryProcessor } from './TelemetryProcessor';
 
 const MAX_LAP_HISTORY = 50;
@@ -146,6 +147,8 @@ export class FuelProjectionProcessor implements TelemetryProcessor<FuelProjectio
       isReplay: this.sourceReplay,
       fuelLevel,
       fuelLevelPct: value(frame, 'FuelLevelPct'),
+      pitSvFuel: value(frame, 'PitSvFuel'),
+      pitSvFuelFill: (value(frame, 'PitSvFlags') & PitSvFlags.FuelFill) !== 0,
       currentLap: lap,
       lapDistPct,
       currentLapUsage,

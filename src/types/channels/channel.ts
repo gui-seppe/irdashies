@@ -714,6 +714,10 @@ export interface FuelProjectionSnapshot {
   trackId?: string | number;
   carName?: string;
   fuelTankCapacity?: number;
+  /** Refuel amount set in the sim's pit service (liters, iRacing PitSvFuel). */
+  pitSvFuel?: number;
+  /** Whether the pit service's fuel fill is selected (PitSvFlags FuelFill). */
+  pitSvFuelFill?: boolean;
   completedLaps: readonly FuelLapData[];
   engine: FuelProjectionEngineSnapshot;
 }

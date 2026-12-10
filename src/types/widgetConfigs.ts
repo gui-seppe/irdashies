@@ -1070,6 +1070,16 @@ export interface CarSystemsConfig {
   showOnlyWhenOnTrack: boolean;
 }
 
+/**
+ * Custom Fuel (CAPS-style table). Fuel maths and units come from the Fuel
+ * Calculator's settings; this holds only how the widget itself is shown.
+ */
+export interface CustomFuelConfig {
+  background: { opacity: number };
+  showOnlyWhenOnTrack: boolean;
+  sessionVisibility: SessionVisibilitySettings;
+}
+
 export interface DeltaGraphConfig {
   background: { opacity: number };
   /** How corners are labelled under the graph. */
@@ -1643,6 +1653,7 @@ export interface WidgetConfigMap {
   sectordelta: SectorDeltaConfig;
   deltaspeed: DeltaSpeedConfig;
   deltagraph: DeltaGraphConfig;
+  customfuel: CustomFuelConfig;
   carsystems: CarSystemsConfig;
   heartrate: HeartRateConfig;
   cornername: CornerNameOverlayConfig;
@@ -1777,6 +1788,7 @@ export type SlowCarAheadWidgetSettings = BaseWidgetSettings<SlowCarAheadConfig>;
 export type SectorDeltaWidgetSettings = BaseWidgetSettings<SectorDeltaConfig>;
 export type DeltaSpeedWidgetSettings = BaseWidgetSettings<DeltaSpeedConfig>;
 export type DeltaGraphWidgetSettings = BaseWidgetSettings<DeltaGraphConfig>;
+export type CustomFuelWidgetSettings = BaseWidgetSettings<CustomFuelConfig>;
 export type CarSystemsWidgetSettings = BaseWidgetSettings<CarSystemsConfig>;
 export type HeartRateWidgetSettings = BaseWidgetSettings<HeartRateConfig>;
 export type CornerNameWidgetSettings =
