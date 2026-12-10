@@ -13,7 +13,10 @@ import { DraggableSettingItem } from '../components/DraggableSettingItem';
 import { BadgeFormatPreview } from '../components/BadgeFormatPreview';
 import { RELATIVE_BADGE_FORMATS } from '../components/badgeFormats';
 import { FormatSelect } from '../components/FormatSelect';
-import { type RelativeBadgeFormat } from '@irdashies/types';
+import {
+  type RelativeBadgeFormat,
+  isStatusBadgesEnabled,
+} from '@irdashies/types';
 import { DEFAULT_SESSION_BAR_DISPLAY_ORDER } from '@irdashies/types';
 import { SessionVisibility } from '../components/SessionVisibility';
 import { DriverNamePreview } from '../components/DriverNamePreview';
@@ -27,6 +30,13 @@ import {
 } from '../components/SessionBarItemsList';
 
 const SETTING_ID = 'relative';
+/**
+ * Styling toggles for the original row look. This build draws Standings and
+ * Relative rows in its own grouped style, where these have no effect, so they
+ * are hidden. Saved values are kept; flip to true to show them again.
+ */
+const LEGACY_ROW_STYLE_OPTIONS = false;
+
 const SettingProp = settingPropFor(SETTING_ID);
 
 interface SortableSetting {
@@ -46,6 +56,7 @@ const sortableSettings: SortableSetting[] = [
     configKey: 'driverName',
     hasSubSetting: true,
   },
+  { id: 'statusBadges', label: 'Status Badges', configKey: 'statusBadges' },
   { id: 'teamName', label: 'Team Name', configKey: 'teamName' },
   {
     id: 'pitStatus',
@@ -122,7 +133,11 @@ const DisplaySettingsList = ({
       onReorder={(newItems) => onReorder(newItems.map((i) => i.id))}
       renderItem={(setting, sortableProps) => {
         const configValue = settings.config[setting.configKey];
-        const isEnabled = (configValue as { enabled: boolean }).enabled;
+        const isEnabled =
+          setting.id === 'statusBadges'
+            ? isStatusBadgesEnabled(settings.config)
+            : ((configValue as { enabled: boolean } | undefined)?.enabled ??
+              false);
 
         return (
           <DraggableSettingItem
@@ -271,10 +286,6 @@ const DisplaySettingsList = ({
                 <>
                   <SettingProp
                     path="driverName.removeNumbersFromName"
-                    variant="compact"
-                  />
-                  <SettingProp
-                    path="driverName.showStatusBadges"
                     variant="compact"
                   />
                 </>
@@ -466,6 +477,15 @@ export const RelativeSettings = () => {
 
                     <SettingDivider />
 
+                    <SettingsSection title="Width">
+                      <SettingProp path="compactWidth.enabled" />
+                      {(settings.config.compactWidth?.enabled ?? false) && (
+                        <SettingProp path="compactWidth.maxNameChars" />
+                      )}
+                    </SettingsSection>
+
+                    <SettingDivider />
+
                     <SettingsSection title="Background">
                       <SettingProp path="background.opacity" />
                       <SettingProp path="foreground.opacity" />
@@ -623,18 +643,24 @@ export const RelativeSettings = () => {
 
                 {activeTab === 'styling' && (
                   <div className="space-y-5">
-                    <SettingsSection title="Driver Position">
-                      <SettingProp path="stylingOptions.driverPosition.background" />
-                    </SettingsSection>
+                    {LEGACY_ROW_STYLE_OPTIONS && (
+                      <>
+                        <SettingsSection title="Driver Position">
+                          <SettingProp path="stylingOptions.driverPosition.background" />
+                        </SettingsSection>
 
-                    <SettingsSection title="Car Number">
-                      <SettingProp path="stylingOptions.driverNumber.background" />
-                      <SettingProp path="stylingOptions.driverNumber.border" />
-                    </SettingsSection>
+                        <SettingsSection title="Car Number">
+                          <SettingProp path="stylingOptions.driverNumber.background" />
+                          <SettingProp path="stylingOptions.driverNumber.border" />
+                        </SettingsSection>
+                      </>
+                    )}
 
                     <SettingsSection title="Badges">
                       <SettingProp path="stylingOptions.badge" />
-                      <SettingProp path="stylingOptions.statusBadges" />
+                      {LEGACY_ROW_STYLE_OPTIONS && (
+                        <SettingProp path="stylingOptions.statusBadges" />
+                      )}
                     </SettingsSection>
 
                     <SettingsSection title="Flag Contour">

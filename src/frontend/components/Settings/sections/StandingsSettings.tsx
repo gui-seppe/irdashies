@@ -14,7 +14,10 @@ import { DraggableSettingItem } from '../components/DraggableSettingItem';
 import { BadgeFormatPreview } from '../components/BadgeFormatPreview';
 import { IRACING_BADGE_FORMATS } from '../components/badgeFormats';
 import { FormatSelect } from '../components/FormatSelect';
-import { type StandingsBadgeFormat } from '@irdashies/types';
+import {
+  type StandingsBadgeFormat,
+  isStatusBadgesEnabled,
+} from '@irdashies/types';
 import { DriverNamePreview } from '../components/DriverNamePreview';
 import { DEFAULT_SESSION_BAR_DISPLAY_ORDER } from '@irdashies/types';
 import { SessionVisibility } from '../components/SessionVisibility';
@@ -30,6 +33,13 @@ import {
 } from '../components/SessionBarItemsList';
 
 const SETTING_ID = 'standings';
+/**
+ * Styling toggles for the original row look. This build draws Standings and
+ * Relative rows in its own grouped style, where these have no effect, so they
+ * are hidden. Saved values are kept; flip to true to show them again.
+ */
+const LEGACY_ROW_STYLE_OPTIONS = false;
+
 const SettingProp = settingPropFor(SETTING_ID);
 
 interface SortableSetting {
@@ -49,6 +59,7 @@ const sortableSettings: SortableSetting[] = [
     configKey: 'driverName',
     hasSubSetting: true,
   },
+  { id: 'statusBadges', label: 'Status Badges', configKey: 'statusBadges' },
   {
     id: 'teamName',
     label: 'Team Name',
@@ -147,7 +158,10 @@ const DisplaySettingsList = ({
       renderItem={(setting, sortableProps) => {
         const configValue = settings.config[setting.configKey];
         const isEnabled =
-          (configValue as { enabled: boolean } | undefined)?.enabled ?? false;
+          setting.id === 'statusBadges'
+            ? isStatusBadgesEnabled(settings.config)
+            : ((configValue as { enabled: boolean } | undefined)?.enabled ??
+              false);
 
         return (
           <DraggableSettingItem
@@ -255,7 +269,12 @@ const DisplaySettingsList = ({
                     }
                     options={IRACING_BADGE_FORMATS}
                     renderOption={(format) => (
-                      <BadgeFormatPreview format={format} />
+                      <BadgeFormatPreview
+                        format={format}
+                        showIratingChange={
+                          settings.config.iratingChange?.enabled ?? false
+                        }
+                      />
                     )}
                     onChange={(badgeFormat) => {
                       const cv = settings.config[setting.configKey] as Record<
@@ -332,10 +351,6 @@ const DisplaySettingsList = ({
                 <>
                   <SettingProp
                     path="driverName.removeNumbersFromName"
-                    variant="compact"
-                  />
-                  <SettingProp
-                    path="driverName.showStatusBadges"
                     variant="compact"
                   />
                 </>
@@ -582,6 +597,15 @@ const StandingsSettingsPage = ({ widgetId }: { widgetId: string }) => {
 
                     <SettingDivider />
 
+                    <SettingsSection title="Width">
+                      <SettingProp path="compactWidth.enabled" />
+                      {(settings.config.compactWidth?.enabled ?? false) && (
+                        <SettingProp path="compactWidth.maxNameChars" />
+                      )}
+                    </SettingsSection>
+
+                    <SettingDivider />
+
                     <SettingsSection title="Background">
                       <SettingProp path="background.opacity" />
                       <SettingProp path="foreground.opacity" />
@@ -751,22 +775,24 @@ const StandingsSettingsPage = ({ widgetId }: { widgetId: string }) => {
                           })
                         }
                       />
-                      <SettingToggleRow
-                        title="Class Info Background"
-                        description="Show a colored background on the SOF and driver count badges"
-                        enabled={
-                          settings.config.classHeaderStyle?.classInfo
-                            ?.colorBackground ?? true
-                        }
-                        onToggle={(newValue) =>
-                          handleConfigChange({
-                            classHeaderStyle: {
-                              ...settings.config.classHeaderStyle,
-                              classInfo: { colorBackground: newValue },
-                            },
-                          })
-                        }
-                      />
+                      {LEGACY_ROW_STYLE_OPTIONS && (
+                        <SettingToggleRow
+                          title="Class Info Background"
+                          description="Show a colored background on the SOF and driver count badges"
+                          enabled={
+                            settings.config.classHeaderStyle?.classInfo
+                              ?.colorBackground ?? true
+                          }
+                          onToggle={(newValue) =>
+                            handleConfigChange({
+                              classHeaderStyle: {
+                                ...settings.config.classHeaderStyle,
+                                classInfo: { colorBackground: newValue },
+                              },
+                            })
+                          }
+                        />
+                      )}
                       <SettingToggleRow
                         title="Bottom Border"
                         description="Show a colored bottom border beneath the class header row"
@@ -919,65 +945,71 @@ const StandingsSettingsPage = ({ widgetId }: { widgetId: string }) => {
                       />
                     </SettingsSection>
 
-                    <SettingsSection title="Driver Position">
-                      <SettingToggleRow
-                        title="Position Background"
-                        description="Highlight the player's position cell with a colored background"
-                        enabled={
-                          settings.config.stylingOptions?.driverPosition
-                            ?.background ?? true
-                        }
-                        onToggle={(newValue) =>
-                          handleConfigChange({
-                            stylingOptions: {
-                              ...settings.config.stylingOptions,
-                              driverPosition: { background: newValue },
-                            },
-                          })
-                        }
-                      />
-                    </SettingsSection>
+                    {LEGACY_ROW_STYLE_OPTIONS && (
+                      <>
+                        <SettingsSection title="Driver Position">
+                          <SettingToggleRow
+                            title="Position Background"
+                            description="Highlight the player's position cell with a colored background"
+                            enabled={
+                              settings.config.stylingOptions?.driverPosition
+                                ?.background ?? true
+                            }
+                            onToggle={(newValue) =>
+                              handleConfigChange({
+                                stylingOptions: {
+                                  ...settings.config.stylingOptions,
+                                  driverPosition: { background: newValue },
+                                },
+                              })
+                            }
+                          />
+                        </SettingsSection>
 
-                    <SettingsSection title="Car Number">
-                      <SettingToggleRow
-                        title="Number Background"
-                        description="Show a colored background on the car number cell"
-                        enabled={
-                          settings.config.stylingOptions?.driverNumber
-                            ?.background ?? true
-                        }
-                        onToggle={(newValue) =>
-                          handleConfigChange({
-                            stylingOptions: {
-                              ...settings.config.stylingOptions,
-                              driverNumber: {
-                                ...settings.config.stylingOptions?.driverNumber,
-                                background: newValue,
-                              },
-                            },
-                          })
-                        }
-                      />
-                      <SettingToggleRow
-                        title="Number Left Border"
-                        description="Show a colored left border on the car number cell"
-                        enabled={
-                          settings.config.stylingOptions?.driverNumber
-                            ?.border ?? true
-                        }
-                        onToggle={(newValue) =>
-                          handleConfigChange({
-                            stylingOptions: {
-                              ...settings.config.stylingOptions,
-                              driverNumber: {
-                                ...settings.config.stylingOptions?.driverNumber,
-                                border: newValue,
-                              },
-                            },
-                          })
-                        }
-                      />
-                    </SettingsSection>
+                        <SettingsSection title="Car Number">
+                          <SettingToggleRow
+                            title="Number Background"
+                            description="Show a colored background on the car number cell"
+                            enabled={
+                              settings.config.stylingOptions?.driverNumber
+                                ?.background ?? true
+                            }
+                            onToggle={(newValue) =>
+                              handleConfigChange({
+                                stylingOptions: {
+                                  ...settings.config.stylingOptions,
+                                  driverNumber: {
+                                    ...settings.config.stylingOptions
+                                      ?.driverNumber,
+                                    background: newValue,
+                                  },
+                                },
+                              })
+                            }
+                          />
+                          <SettingToggleRow
+                            title="Number Left Border"
+                            description="Show a colored left border on the car number cell"
+                            enabled={
+                              settings.config.stylingOptions?.driverNumber
+                                ?.border ?? true
+                            }
+                            onToggle={(newValue) =>
+                              handleConfigChange({
+                                stylingOptions: {
+                                  ...settings.config.stylingOptions,
+                                  driverNumber: {
+                                    ...settings.config.stylingOptions
+                                      ?.driverNumber,
+                                    border: newValue,
+                                  },
+                                },
+                              })
+                            }
+                          />
+                        </SettingsSection>
+                      </>
+                    )}
 
                     <SettingsSection title="Badges">
                       <SettingToggleRow
@@ -993,21 +1025,24 @@ const StandingsSettingsPage = ({ widgetId }: { widgetId: string }) => {
                           })
                         }
                       />
-                      <SettingToggleRow
-                        title="Minimal Status Badges"
-                        description="Use muted borders for PIT, OUT, DNF and other status badges"
-                        enabled={
-                          settings.config.stylingOptions?.statusBadges ?? false
-                        }
-                        onToggle={(newValue) =>
-                          handleConfigChange({
-                            stylingOptions: {
-                              ...settings.config.stylingOptions,
-                              statusBadges: newValue,
-                            },
-                          })
-                        }
-                      />
+                      {LEGACY_ROW_STYLE_OPTIONS && (
+                        <SettingToggleRow
+                          title="Minimal Status Badges"
+                          description="Use muted borders for PIT, OUT, DNF and other status badges"
+                          enabled={
+                            settings.config.stylingOptions?.statusBadges ??
+                            false
+                          }
+                          onToggle={(newValue) =>
+                            handleConfigChange({
+                              stylingOptions: {
+                                ...settings.config.stylingOptions,
+                                statusBadges: newValue,
+                              },
+                            })
+                          }
+                        />
+                      )}
                       <SettingToggleRow
                         title="Minimal Lap Count Badge"
                         description="Remove the border from the lap count badge"

@@ -18,7 +18,11 @@ export default defineWidgetManifest({
     buffer: 3,
     useLivePosition: false,
     background: {
-      opacity: 80,
+      opacity: 0,
+    },
+    compactWidth: {
+      enabled: false,
+      maxNameChars: 20,
     },
     foreground: {
       opacity: 70,
@@ -201,6 +205,22 @@ export default defineWidgetManifest({
     'titleBar.progressBar.enabled': {
       type: 'boolean',
       label: 'Show Progress Bar',
+    },
+    'compactWidth.enabled': {
+      type: 'boolean',
+      label: 'Compact Width',
+      description:
+        'Shrink the widget to fit the longest driver name in the session, keeping the right edge in place. The width stays fixed for the event.',
+    },
+    'compactWidth.maxNameChars': {
+      type: 'number',
+      label: 'Max Name Length',
+      description:
+        'Longest name the column grows to; longer names are cut off. Keeps one very long name from making the widget wide.',
+      min: 10,
+      max: 40,
+      step: 1,
+      units: ' chars',
     },
     'background.opacity': {
       type: 'number',
