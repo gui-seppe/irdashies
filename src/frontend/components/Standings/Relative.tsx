@@ -35,10 +35,7 @@ import { useTrackLimitsMax } from './hooks/useTrackLimitsMax';
 import { calculateLapDeltas } from './hooks';
 import { FlagContour } from '@irdashies/utils/FlagContour';
 import { getFlag } from '@irdashies/utils/getFlag';
-import {
-  getFlagColor,
-  getFlagContourStyle,
-} from '@irdashies/utils/getFlagColor';
+import { getFlagContourStyle } from '@irdashies/utils/getFlagContourStyle';
 
 /** The relative widget: the cars just ahead of and behind the focus car. */
 export const Relative = () => {
@@ -95,14 +92,11 @@ export const Relative = () => {
 
   const sessionFlags =
     useTrackStateSelector(trackStateSelectors.sessionFlags) ?? 0;
-  const flagInfo = getFlag(sessionFlags);
   const flagContourSetting = settings?.stylingOptions?.flagContour;
-  const flagContourEnabled =
-    (flagContourSetting?.enabled ?? false) && flagInfo.label !== 'NO FLAG';
+  const flagContourStyle = flagContourSetting?.enabled
+    ? getFlagContourStyle(getFlag(sessionFlags).label)
+    : undefined;
   const borderWidth = flagContourSetting?.borderWidth ?? 5;
-
-  const flagColor = getFlagColor(flagInfo.label);
-  const flagContourStyle = getFlagContourStyle(flagInfo.label);
 
   const p2pDisplayStates = useP2PDisplayStates();
 
@@ -420,8 +414,7 @@ export const Relative = () => {
       <FlagContour
         fitWidth={compactWidth}
         compactMode={isCompact}
-        flags={{ enabled: flagContourEnabled }}
-        flagColor={flagColor}
+        flags={{ enabled: flagContourStyle !== undefined }}
         {...flagContourStyle}
         backgroundOpacity={settings?.background?.opacity ?? 0}
         borderWidth={borderWidth}
@@ -455,8 +448,7 @@ export const Relative = () => {
     <FlagContour
       fitWidth={compactWidth}
       compactMode={isCompact}
-      flags={{ enabled: flagContourEnabled }}
-      flagColor={flagColor}
+      flags={{ enabled: flagContourStyle !== undefined }}
       {...flagContourStyle}
       backgroundOpacity={settings?.background?.opacity ?? 0}
       borderWidth={borderWidth}
