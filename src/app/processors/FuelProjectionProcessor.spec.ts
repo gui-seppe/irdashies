@@ -293,6 +293,73 @@ describe('FuelProjectionProcessor', () => {
     });
   });
 
+  it('projects fractional laps for the class leader and the overall leader', () => {
+    const processor = new FuelProjectionProcessor();
+    processor.init({
+      DriverInfo: {
+        DriverCarIdx: 1,
+        Drivers: [
+          { CarIdx: 0, CarClassID: 1, CarClassEstLapTime: 55 },
+          { CarIdx: 1, CarClassID: 2, CarClassEstLapTime: 80 },
+          { CarIdx: 2, CarClassID: 2, CarClassEstLapTime: 80 },
+        ],
+      },
+      SessionInfo: {
+        Sessions: [
+          { SessionNum: 0, SessionType: 'Race', SessionLaps: 'unlimited' },
+        ],
+      },
+    } as unknown as Session);
+
+    processor.onFrame({
+      SessionNum: { value: [0] },
+      SessionState: { value: [4] },
+      SessionTimeRemain: { value: [900] },
+      CamCarIdx: { value: [1] },
+      CarIdxLap: { value: [10, 8, 9] },
+      CarIdxLapDistPct: { value: [0.1, 0.8, 0.3] },
+      CarIdxPosition: { value: [1, 10, 5] },
+      CarIdxClassPosition: { value: [1, 2, 1] },
+      CarIdxBestLapTime: { value: [55, 80, 80] },
+    } as unknown as Telemetry);
+
+    const snapshot = processor.snapshot();
+    expect(snapshot.overallLeaderRaceLaps).toBeCloseTo(9.1 + 900 / 55, 6);
+    expect(snapshot.classLeaderRaceLaps).toBeCloseTo(8.3 + 900 / 80, 6);
+  });
+
+  it('takes laps the class leader is down off a fixed-lap race', () => {
+    const processor = new FuelProjectionProcessor();
+    processor.init({
+      DriverInfo: {
+        DriverCarIdx: 1,
+        Drivers: [
+          { CarIdx: 0, CarClassID: 1 },
+          { CarIdx: 1, CarClassID: 2 },
+        ],
+      },
+      SessionInfo: {
+        Sessions: [{ SessionNum: 0, SessionType: 'Race', SessionLaps: 30 }],
+      },
+    } as unknown as Session);
+
+    processor.onFrame({
+      SessionNum: { value: [0] },
+      SessionState: { value: [4] },
+      SessionTimeRemain: { value: [604800] },
+      CamCarIdx: { value: [1] },
+      CarIdxLap: { value: [20, 18] },
+      CarIdxLapDistPct: { value: [0.5, 0.2] },
+      CarIdxPosition: { value: [1, 8] },
+      CarIdxClassPosition: { value: [1, 1] },
+    } as unknown as Telemetry);
+
+    expect(processor.snapshot()).toMatchObject({
+      overallLeaderRaceLaps: 30,
+      classLeaderRaceLaps: 28,
+    });
+  });
+
   it('uses player distance when no overall leader position is available', () => {
     const processor = new FuelProjectionProcessor();
     processor.init({

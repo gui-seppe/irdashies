@@ -709,6 +709,8 @@ export interface FuelProjectionSnapshot {
   estimatedLapsRemaining: number;
   hasValidRaceEstimate: boolean;
   isFixedLapRace: boolean;
+  classLeaderRaceLaps?: number;
+  overallLeaderRaceLaps?: number;
   sessionType?: string;
   isOnTrack: boolean;
   trackId?: string | number;

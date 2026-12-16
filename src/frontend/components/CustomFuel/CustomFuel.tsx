@@ -96,7 +96,8 @@ export const CustomFuel = ({
   return (
     <CustomFuelView
       fuelLevel={projection?.fuelLevel ?? fuelData?.fuelLevel ?? 0}
-      totalLaps={frozen?.totalLaps ?? 0}
+      classLeaderLaps={projection?.classLeaderRaceLaps ?? 0}
+      overallLeaderLaps={projection?.overallLeaderRaceLaps ?? 0}
       model={model}
       units={settings.fuelUnits ?? 'L'}
       backgroundOpacity={background?.opacity ?? 80}
@@ -106,7 +107,8 @@ export const CustomFuel = ({
 
 interface CustomFuelViewProps {
   fuelLevel: number;
-  totalLaps: number;
+  classLeaderLaps: number;
+  overallLeaderLaps: number;
   model: ReturnType<typeof buildCustomFuelModel> | null;
   units: 'L' | 'gal';
   backgroundOpacity: number;
@@ -115,7 +117,8 @@ interface CustomFuelViewProps {
 export const CustomFuelView = memo(
   ({
     fuelLevel,
-    totalLaps,
+    classLeaderLaps,
+    overallLeaderLaps,
     model,
     units,
     backgroundOpacity,
@@ -124,6 +127,7 @@ export const CustomFuelView = memo(
       liters === null ? '--' : fuelDisplayValue(liters, units).toFixed(2);
     const laps = (value: number | null) =>
       value === null ? '--' : value.toFixed(2);
+    const raceLaps = (value: number) => (value > 0 ? value.toFixed(2) : '--');
     const pitState = model?.pitState ?? 'hidden';
 
     return (
@@ -135,7 +139,12 @@ export const CustomFuelView = memo(
           <Cell label="Fuel Level" value={fuel(fuelLevel)} color="text-white" />
           <Cell
             label="Laps in Race"
-            value={totalLaps > 0 ? String(Math.ceil(totalLaps)) : '--'}
+            value={raceLaps(classLeaderLaps)}
+            color="text-white"
+          />
+          <Cell
+            label="For Leader"
+            value={raceLaps(overallLeaderLaps)}
             color="text-white"
           />
           <div className="flex items-center">
@@ -147,7 +156,6 @@ export const CustomFuelView = memo(
               </span>
             )}
           </div>
-          <div />
 
           {model?.rows.map((row, index) => (
             <div key={row.key} className="contents">

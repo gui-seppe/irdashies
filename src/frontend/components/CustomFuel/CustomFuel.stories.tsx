@@ -25,7 +25,8 @@ const meta: Meta<typeof CustomFuelView> = {
   ],
   args: {
     fuelLevel: 48.56,
-    totalLaps: 21,
+    classLeaderLaps: 26.11,
+    overallLeaderLaps: 29.84,
     units: 'L',
     backgroundOpacity: 80,
   },
