@@ -174,6 +174,8 @@ export class FuelProjectionProcessor implements TelemetryProcessor<FuelProjectio
       estimatedLapsRemaining: raceProjection.lapsRemaining,
       hasValidRaceEstimate: raceProjection.hasValidEstimate,
       isFixedLapRace: raceProjection.isFixedLapRace,
+      classLeaderRaceLaps: raceProjection.classLeaderRaceLaps,
+      overallLeaderRaceLaps: raceProjection.overallLeaderRaceLaps,
       sessionType: sessionInfo?.SessionType,
       isOnTrack: booleanValue(frame, 'IsOnTrack'),
       trackId:
@@ -267,6 +269,8 @@ export class FuelProjectionProcessor implements TelemetryProcessor<FuelProjectio
       estimatedLapsRemaining: 0,
       hasValidRaceEstimate: false,
       isFixedLapRace: false,
+      classLeaderRaceLaps: 0,
+      overallLeaderRaceLaps: 0,
       isOnTrack: false,
       completedLaps: this.laps,
       engine: this.engine.snapshot(),
@@ -282,6 +286,8 @@ export class FuelProjectionProcessor implements TelemetryProcessor<FuelProjectio
     lapsRemaining: number;
     hasValidEstimate: boolean;
     isFixedLapRace: boolean;
+    classLeaderRaceLaps: number;
+    overallLeaderRaceLaps: number;
   } {
     const timeRemaining = value(frame, 'SessionTimeRemain');
     const isFixedLapRace = !(timeRemaining > 0 && timeRemaining !== 604800);
@@ -290,6 +296,8 @@ export class FuelProjectionProcessor implements TelemetryProcessor<FuelProjectio
       lapsRemaining: 0,
       hasValidEstimate: false,
       isFixedLapRace,
+      classLeaderRaceLaps: 0,
+      overallLeaderRaceLaps: 0,
     };
     if (sessionType !== 'Race') return emptyProjection;
 
@@ -327,6 +335,19 @@ export class FuelProjectionProcessor implements TelemetryProcessor<FuelProjectio
         ? playerClassEstimate
         : (bestLapTimes[playerCarIdx] ?? 0));
     const configuredLaps = Number.parseInt(sessionLaps ?? '0', 10) || 0;
+    const playerClassId = drivers?.find(
+      (driver) => driver.CarIdx === playerCarIdx
+    )?.CarClassID;
+    const classPositions = values(frame, 'CarIdxClassPosition');
+    const classLeaderCarIdx =
+      drivers?.find(
+        (driver) =>
+          driver.CarClassID === playerClassId &&
+          classPositions[driver.CarIdx] === 1
+      )?.CarIdx ?? playerCarIdx;
+    const progressOf = (carIdx: number) =>
+      Math.max(0, (carLaps[carIdx] ?? 0) - 1) +
+      Math.max(0, lapDistances[carIdx] ?? 0);
 
     if (value(frame, 'SessionState') >= 5) {
       return {
@@ -334,6 +355,8 @@ export class FuelProjectionProcessor implements TelemetryProcessor<FuelProjectio
         lapsRemaining: 0,
         hasValidEstimate: true,
         isFixedLapRace,
+        classLeaderRaceLaps: carLaps[classLeaderCarIdx] ?? playerLap,
+        overallLeaderRaceLaps: carLaps[paceCarIdx] ?? playerLap,
       };
     }
     if (isFixedLapRace) {
@@ -348,11 +371,20 @@ export class FuelProjectionProcessor implements TelemetryProcessor<FuelProjectio
       }
       const playerProgress =
         Math.max(0, playerLap - 1) + Math.max(0, value(frame, 'LapDistPct'));
+      const classLeaderLapsDown =
+        leaderLap > 0
+          ? Math.max(
+              0,
+              Math.floor(progressOf(paceCarIdx) - progressOf(classLeaderCarIdx))
+            )
+          : 0;
       return {
         totalRaceLaps,
         lapsRemaining: Math.max(0, totalRaceLaps - playerProgress),
         hasValidEstimate: configuredLaps > 0,
         isFixedLapRace,
+        classLeaderRaceLaps: Math.max(0, configuredLaps - classLeaderLapsDown),
+        overallLeaderRaceLaps: configuredLaps,
       };
     }
     if (leaderLapTime < 10 || playerLapTime < 10) return emptyProjection;
@@ -374,11 +406,17 @@ export class FuelProjectionProcessor implements TelemetryProcessor<FuelProjectio
     if (configuredLaps > 0) {
       playerFinishProgress = Math.min(playerFinishProgress, configuredLaps);
     }
+    const capLaps = (laps: number) =>
+      configuredLaps > 0 ? Math.min(laps, configuredLaps) : laps;
     return {
       totalRaceLaps: playerFinishProgress,
       lapsRemaining: Math.max(0, playerFinishProgress - playerProgress),
       hasValidEstimate: true,
       isFixedLapRace,
+      classLeaderRaceLaps: capLaps(
+        progressOf(classLeaderCarIdx) + timeRemaining / playerLapTime
+      ),
+      overallLeaderRaceLaps: capLaps(leaderProgressAtTimeLimit),
     };
   }
 
